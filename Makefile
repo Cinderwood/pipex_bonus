@@ -1,6 +1,8 @@
 TARGET = pipex
 C_FLAGS = -Wextra -Werror -Wall -g
-HEADER_PATH = -I. -Ilibs/libft -Ilibs/ft_printf/ft_fprintf
+DIR_LIBFT = libs/libft
+DIR_FT_FPRINTF = libs/ft_fprintf
+HEADER_PATH = -I. -I$(DIR_LIBFT) -I$(DIR_FT_FPRINTF)
 include source_names.mk
 OBJS = $(addprefix objs/, $(patsubst %.c,%.o,$(SRCS)))
 DEPS = $(addprefix deps/, $(patsubst %.c,%.d,$(SRCS)))
@@ -8,9 +10,9 @@ DEPS = $(addprefix deps/, $(patsubst %.c,%.d,$(SRCS)))
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	make -C libs/libft
-	make -C libs/ft_printf/ft_fprintf
-	cc -o $(TARGET) $(OBJS) -Llibs/libft -lft -Llibs/ft_printf/ft_fprintf -lft_fprintf
+	make -C $(DIR_LIBFT)
+	make -C $(DIR_FT_FPRINTF) DIR_LIBFT=$(CURDIR)/$(DIR_LIBFT)
+	cc -o $(TARGET) $(HEADER_PATH) $(OBJS) -L$(DIR_FT_FPRINTF) -lft_fprintf -L$(DIR_LIBFT) -lft
 
 objs/%.o: srcs/%.c
 	mkdir -p objs deps
@@ -20,13 +22,14 @@ objs/%.o: srcs/%.c
 
 clean:
 	rm -rf objs deps
-	make -C libs/libft clean
-	make -C libs/ft_printf/ft_fprintf clean
+	make -C $(DIR_LIBFT) clean
+	make -C $(DIR_FT_FPRINTF) clean
 
-fclean: clean
+fclean:
+	make -C $(DIR_LIBFT) fclean
+	make -C $(DIR_FT_FPRINTF) fclean
+	rm -rf objs deps
 	rm -rf $(TARGET)
-	make -C libs/libft fclean
-	make -C libs/ft_printf/ft_fprintf fclean
 
 re: fclean all
 

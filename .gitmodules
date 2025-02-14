@@ -1,3 +1,6 @@
 [submodule "libs/libft"]
 	path = libs/libft
 	url = git@github.com:Cinderwood/libft.git
+[submodule "libs/ft_fprintf"]
+	path = libs/ft_fprintf
+	url = git@github.com:Cinderwood/ft_fprintf.git
