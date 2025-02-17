@@ -4,3 +4,6 @@
 [submodule "libs/ft_fprintf"]
 	path = libs/ft_fprintf
 	url = git@github.com:Cinderwood/ft_fprintf.git
+[submodule "libs/get_next_line"]
+	path = libs/get_next_line
+	url = git@github.com:Cinderwood/get_next_line.git

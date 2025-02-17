@@ -1,2 +1,3 @@
 SRCS =\
-pipex.c
+pipex.c\
+heredoc_handler.c
