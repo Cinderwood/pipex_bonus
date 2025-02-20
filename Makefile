@@ -3,7 +3,8 @@ C_FLAGS = -g3 #-Wextra -Werror -Wall
 MAKEFLAGS += --no-print-directory
 DIR_LIBFT = libs/libft
 DIR_FT_FPRINTF = libs/ft_fprintf
-HEADER_PATH = -I. -I$(DIR_LIBFT) -I$(DIR_FT_FPRINTF)
+DIR_GNL = libs/get_next_line
+HEADER_PATH = -I. -I$(DIR_LIBFT) -I$(DIR_FT_FPRINTF) -I$(DIR_GNL)
 include source_names.mk
 OBJS = $(addprefix objs/, $(patsubst %.c,%.o,$(SRCS)))
 DEPS = $(addprefix deps/, $(patsubst %.c,%.d,$(SRCS)))
@@ -24,7 +25,8 @@ check_build_type:
 $(TARGET): $(OBJS)
 	@make -C $(DIR_LIBFT) -s
 	@make -C $(DIR_FT_FPRINTF) -s DIR_LIBFT=$(CURDIR)/$(DIR_LIBFT)
-	@cc -o $(TARGET) $(HEADER_PATH) $(OBJS) -L$(DIR_FT_FPRINTF) -lft_fprintf -L$(DIR_LIBFT) -lft $(BUILD_TYPE_FLAG)
+	@make -C $(DIR_GNL) -s DIR_LIBFT=$(CURDIR)/$(DIR_LIBFT)
+	@cc -o $(TARGET) $(HEADER_PATH) $(OBJS) -L$(DIR_FT_FPRINTF) -lft_fprintf -L$(DIR_GNL) -lgnl -L$(DIR_LIBFT) -lft $(BUILD_TYPE_FLAG)
 	@echo $(TARGET): compile finished
 
 objs/%.o: srcs/%.c
@@ -38,11 +40,13 @@ clean:
 	@rm -rf objs deps
 	@make -C $(DIR_LIBFT) -s clean
 	@make -C $(DIR_FT_FPRINTF) -s clean
+	@make -C $(DIR_GNL) -s clean
 	@echo $(TARGET): clean
 
 fclean:
 	@make -C $(DIR_LIBFT) -s fclean
 	@make -C $(DIR_FT_FPRINTF) -s fclean
+	@make -C $(DIR_GNL) -s fclean
 	@rm -rf objs deps
 	@rm -f $(TARGET)
 	@echo $(TARGET): fclean
