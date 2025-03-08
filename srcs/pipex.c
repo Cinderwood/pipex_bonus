@@ -6,39 +6,29 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/13 20:57:29 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/02/21 00:17:03 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/08 20:55:13 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "pipex.h"
 
-int	main(__attribute_maybe_unused__ int argc, __attribute_maybe_unused__ char **argv, __attribute_maybe_unused__ char **envp)
+int	main(int argc, char **argv, char **envp)
 {
-// 	int		fd[2];
-// 	bool	heredoc;
+	__attribute__((cleanup(cp_destroy))) t_cp		*cp;
+	__attribute__((cleanup(free_waitlist))) pid_t	*waitlist;
 
-// 	check_args(argc, argv, &heredoc);
-// 	if (heredoc == true)
-// 		fd[0] = heredoc_handler();
-// 	else
-// 		fd[0] = open(argv[1], O_RDONLY);
-// 	return (0);
+	cp = cp_init(PIPEX_PREFIX, B_RED, BI_CYAN);
+	waitlist = create_waitlist(argc, argv);
+	check_args(argc, argv);
+	command_loop(argc, argv, waitlist);
+	wait_waitlist(waitlist, argc - 3 - is_heredoc(argv[1]));
+	return (0);
 }
 
-// void	check_args(int argc, char **argv, bool *heredoc)
-// {
-// 	if (ft_strcmp(BUILD_TYPE, FALLBACK) == 0)
-// 		error("BUILD_TYPE not found");
-// 	if (ft_strcmp(BUILD_TYPE, MANDATORY) == 0 && argc != 5)
-// 		error("mandatory require 4 arguments");
-// 	if (ft_strcmp(argv[1], HEREDOC) == 0)
-// 		*heredoc = true;
-// 	else
-// 		*heredoc = false;
-// }
-
-// void	error(char *error_message)
-// {
-// 	ft_fprintf(STDERR_FILENO, ERR "%s\n", error_message);
-// 	exit(EXIT_FAILURE);
-// }
+void	check_args(int argc, char **argv)
+{
+	if (ft_strcmp(BUILD_TYPE, FALLBACK) == 0)
+		cp_perror("BUILD_TYPE not found");
+	if (ft_strcmp(BUILD_TYPE, MANDATORY) == 0 && argc != 5)
+		cp_perror("mandatory require 4 arguments");
+}

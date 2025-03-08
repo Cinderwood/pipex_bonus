@@ -6,7 +6,7 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/13 16:56:51 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/02/20 22:50:39 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/08 20:42:09 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,15 +33,60 @@
 # define MANDATORY "mandatory"
 # define BONUS "bonus"
 # define HEREDOC "here_doc"
+# define PIPEX_PREFIX "pipex: "
+
+typedef struct s_cmd
+{
+	char	**command;
+	int		input;
+	int		output;
+	int		pipe_fd[2];
+}	t_cmd;
 
 /* --------------------------------- main.c --------------------------------- */
 
-// int			main(int argc, char **argv, char **envp);
-// void		check_args(int argc, char **argv, bool *heredoc);
-// void		error(char *error_message);
+int			main(int argc, char **argv, char **envp);
+void		check_args(int argc, char **argv);
+
+/* --------------------------------- utils.c -------------------------------- */
+
+t_cmd		*create_cmd(void);
+void		free_cmd(t_cmd **cmd);
+
+/* ------------------------------ sys_calls1.c ------------------------------ */
+
+int			safe_open(const char *pathname, int flags);
+void		safe_close(int fd);
+ssize_t		safe_read(int fd, char *buff, size_t n_bytes);
+ssize_t		safe_write(int fd, char *buff, size_t n_bytes);
+
+/* ------------------------------ sys_calls2.c ------------------------------ */
+
+void		safe_pipe(int fd[2]);
+pid_t		safe_fork(void);
+void		safe_dup2(int fd1, int fd2);
+
+/* ----------------------------- file_handler.c ----------------------------- */
+
+int			get_infile_fd(char **argv);
+int			get_outfile_fd(char **argv);
+bool		is_heredoc(char *infile);
 
 /* ---------------------------- heredoc_handler.c --------------------------- */
 
-// int			heredoc_handler(void);
+int			heredoc_handler(const char *delimiter);
+
+/* --------------------------------- wait.c --------------------------------- */
+
+pid_t		*create_waitlist(int argc, char **argv);
+void		wait_waitlist(pid_t *waitlist, size_t list_size);
+void		free_waitlist(pid_t **waitlist);
+
+/* ----------------------------- command_loop.c ----------------------------- */
+
+void		command_loop(int argc, char **argv, pid_t *waitlist);
+int			command_loop_head(char **argv, pid_t *waitlist);
+int			command_loop_body(char **argv, pid_t *waitlist, int read_pipe);
+void		command_loop_tail(char **argv, pid_t *waitlist, int read_pipe);
 
 #endif
