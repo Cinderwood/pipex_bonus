@@ -23,7 +23,7 @@ check_build_type:
 	fi
 
 update_submodule:
-	git submodule update --init
+	@git submodule update --init
 
 $(TARGET): $(OBJS)
 	@make -C $(DIR_LIBFT) -s
