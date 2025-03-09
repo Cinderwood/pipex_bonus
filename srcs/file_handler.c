@@ -6,7 +6,7 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/21 00:57:54 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/03/08 19:10:51 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/10 03:44:00 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ int	get_outfile_fd(char **argv)
 	const char		*filename = argv[index_last - 1];
 
 	if (is_heredoc(argv[1]))
-		outfile_fd = safe_open(filename, O_APPEND | O_CREAT);
+		outfile_fd = safe_open(filename, O_WRONLY | O_CREAT | O_APPEND);
 	else
 		outfile_fd = safe_open(filename, O_WRONLY | O_CREAT | O_TRUNC);
 	return (outfile_fd);

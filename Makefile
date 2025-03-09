@@ -1,5 +1,5 @@
 TARGET = pipex
-C_FLAGS = -g3 #-Wextra -Werror -Wall
+C_FLAGS = -g3 -Wextra -Werror -Wall
 MAKEFLAGS += --no-print-directory
 DIR_LIBFT = libs/libft
 DIR_FT_FPRINTF = libs/ft_fprintf

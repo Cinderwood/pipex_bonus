@@ -1,13 +1,25 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   heredoc_handler.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/03/08 21:08:47 by wsunwoo           #+#    #+#             */
+/*   Updated: 2025/03/08 21:12:33 by wsunwoo          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "pipex.h"
 
 int	heredoc_handler(const char *delimiter)
 {
 	char	*line;
 	int		pipe_fd[2];
-	char	*delimiter_with_newline = ft_strjoin(delimiter, "\n");
+	char	*delimiter_with_newline;
 
-	if (pipe(pipe_fd) == -1)
-		cp_perror("heredoc pipe failed");
+	safe_pipe(pipe_fd);
+	delimiter_with_newline = ft_strjoin(delimiter, "\n");
 	while (true)
 	{
 		ft_fprintf(STDOUT_FILENO, "> ");

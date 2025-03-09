@@ -6,7 +6,7 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/13 16:56:51 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/03/08 20:42:09 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/10 03:49:30 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@
 
 typedef struct s_cmd
 {
-	char	**command;
+	char	**args;
 	int		input;
 	int		output;
 	int		pipe_fd[2];
@@ -46,12 +46,7 @@ typedef struct s_cmd
 /* --------------------------------- main.c --------------------------------- */
 
 int			main(int argc, char **argv, char **envp);
-void		check_args(int argc, char **argv);
-
-/* --------------------------------- utils.c -------------------------------- */
-
-t_cmd		*create_cmd(void);
-void		free_cmd(t_cmd **cmd);
+void		check_args(int argc);
 
 /* ------------------------------ sys_calls1.c ------------------------------ */
 
@@ -79,14 +74,24 @@ int			heredoc_handler(const char *delimiter);
 /* --------------------------------- wait.c --------------------------------- */
 
 pid_t		*create_waitlist(int argc, char **argv);
-void		wait_waitlist(pid_t *waitlist, size_t list_size);
+int			wait_waitlist(pid_t *waitlist, size_t list_size);
 void		free_waitlist(pid_t **waitlist);
 
 /* ----------------------------- command_loop.c ----------------------------- */
 
-void		command_loop(int argc, char **argv, pid_t *waitlist);
-int			command_loop_head(char **argv, pid_t *waitlist);
-int			command_loop_body(char **argv, pid_t *waitlist, int read_pipe);
-void		command_loop_tail(char **argv, pid_t *waitlist, int read_pipe);
+void		execute_all(char **argv, pid_t *waitlist, \
+char **envp);
+int			execute_head(char **argv, pid_t *waitlist, char **envp);
+int			execute_body(char **argv, pid_t *waitlist, int read_pipe, \
+char **envp);
+void		execute_tail(char **argv, pid_t *waitlist, int read_pipe, \
+char **envp);
+
+/* --------------------------------- path.c --------------------------------- */
+
+char		**create_args(char *command, char **path_list);
+char		*search_valid_path(char *basepath, char **path_list);
+char		**get_path_list(char **envp);
+void		free_pathlist(char ***path_list);
 
 #endif

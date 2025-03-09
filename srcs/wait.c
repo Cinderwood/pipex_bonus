@@ -6,7 +6,7 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/08 20:14:42 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/03/08 20:20:02 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/10 02:01:32 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,11 +21,11 @@ pid_t	*create_waitlist(int argc, char **argv)
 	else
 		waitlist = (pid_t *)ft_calloc(sizeof(pid_t), argc - 3);
 	if (waitlist == NULL)
-		cp_perror("malloc failed\n");
+		exit(cp_perror("malloc failed\n"));
 	return (waitlist);
 }
 
-void	wait_waitlist(pid_t *waitlist, size_t list_size)
+int	wait_waitlist(pid_t *waitlist, size_t list_size)
 {
 	size_t	index;
 	int		status;
@@ -34,9 +34,13 @@ void	wait_waitlist(pid_t *waitlist, size_t list_size)
 	while (index < list_size)
 	{
 		if (waitpid(waitlist[index], &status, 0) == -1)
-			cp_perror("waitpid failed: %s\n", strerror(errno));
+			exit(cp_perror("waitpid failed: %s\n", strerror(errno)));
 		index++;
 	}
+	if (WIFEXITED(status) > 0)
+		return (WEXITSTATUS(status));
+	else
+		return (1);
 }
 
 void	free_waitlist(pid_t **waitlist)

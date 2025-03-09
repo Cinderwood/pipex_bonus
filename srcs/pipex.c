@@ -6,7 +6,7 @@
 /*   By: wsunwoo <wsunwoo@student.42gyeongsan.kr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/02/13 20:57:29 by wsunwoo           #+#    #+#             */
-/*   Updated: 2025/03/08 20:55:13 by wsunwoo          ###   ########.fr       */
+/*   Updated: 2025/03/10 01:53:05 by wsunwoo          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,21 +14,22 @@
 
 int	main(int argc, char **argv, char **envp)
 {
-	__attribute__((cleanup(cp_destroy))) t_cp		*cp;
-	__attribute__((cleanup(free_waitlist))) pid_t	*waitlist;
+	t_cp *cp			__attribute__((cleanup(cp_destroy)));
+	pid_t *waitlist		__attribute__((cleanup(free_waitlist)));
 
 	cp = cp_init(PIPEX_PREFIX, B_RED, BI_CYAN);
+	check_args(argc);
 	waitlist = create_waitlist(argc, argv);
-	check_args(argc, argv);
-	command_loop(argc, argv, waitlist);
-	wait_waitlist(waitlist, argc - 3 - is_heredoc(argv[1]));
-	return (0);
+	execute_all(argv, waitlist, envp);
+	return (wait_waitlist(waitlist, argc - 3 - is_heredoc(argv[1])));
 }
 
-void	check_args(int argc, char **argv)
+void	check_args(int argc)
 {
 	if (ft_strcmp(BUILD_TYPE, FALLBACK) == 0)
-		cp_perror("BUILD_TYPE not found");
+		exit(cp_perror("BUILD_TYPE not found"));
 	if (ft_strcmp(BUILD_TYPE, MANDATORY) == 0 && argc != 5)
-		cp_perror("mandatory require 4 arguments");
+		exit(cp_perror("mandatory require 4 arguments"));
+	if (ft_strcmp(BUILD_TYPE, BONUS) == 0 && argc < 5)
+		exit(cp_perror("bonus require at least 4 arguments"));
 }
