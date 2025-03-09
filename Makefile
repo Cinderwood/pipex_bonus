@@ -12,15 +12,18 @@ TARGET_BUILD_TYPE = "mandatory"
 BUILD_TYPE_FLAG = -DBUILD_TYPE=\"$(TARGET_BUILD_TYPE)\"
 EXISTING_BUILD_TYPE = $(shell test -f $(TARGET) && readelf --debug-dump=macro $(TARGET) | grep BUILD_TYPE | awk '{print $$9}')
 
-all: check_build_type $(TARGET)
+all: check_build_type update_submodule $(TARGET)
 
 bonus: TARGET_BUILD_TYPE = "bonus"
-bonus: check_build_type $(TARGET)
+bonus: check_build_type update_submodule $(TARGET)
 
 check_build_type:
 	@if [ -n "$(EXISTING_BUILD_TYPE)" ] &&  [ "$(TARGET_BUILD_TYPE)" != "$(EXISTING_BUILD_TYPE)" ] ; then \
 		make fclean; \
 	fi
+
+update_submodule:
+	git submodule update --init
 
 $(TARGET): $(OBJS)
 	@make -C $(DIR_LIBFT) -s
