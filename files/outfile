@@ -1,4 +1,9 @@
-hello
-world
-goodbye
-wordl
+deps
+files
+libs
+Makefile
+objs
+pipex
+pipex.h
+source_names.mk
+srcs
